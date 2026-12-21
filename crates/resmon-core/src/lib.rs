@@ -409,4 +409,63 @@ mod tests {
         assert!(v_empty.sources.is_empty());
         assert_eq!(v_empty.filters.len(), 0);
     }
+
+    #[test]
+    fn profiler_counter_rollback_resets_stale_ema_and_peak() {
+        let cfg = ResMonConfig::default();
+        let mut eng = ResMonEngine::new();
+
+        let mut s1 = base_snap(1000);
+        s1.pipeline.push(RawPipelineNode {
+            name: "render_video".into(),
+            total_us: 80_000,
+            total_count: 10,
+            max_us: 15_000,
+        });
+        let v1 = eng.push_snapshot(&s1, &cfg);
+        assert!((v1.pipeline[0].avg_ms - 8.0).abs() < 0.01);
+        assert!((v1.pipeline[0].max_ms - 15.0).abs() < 0.01);
+
+        // Simulate profiler reset: counters drop back down to much lower values.
+        let mut s2 = base_snap(2000);
+        s2.pipeline.push(RawPipelineNode {
+            name: "render_video".into(),
+            total_us: 4_000,
+            total_count: 4,
+            max_us: 2_000,
+        });
+        let v2 = eng.push_snapshot(&s2, &cfg);
+        assert!((v2.pipeline[0].avg_ms - 1.0).abs() < 0.01, "expected fresh 1.0 ms avg after rollback, got {}", v2.pipeline[0].avg_ms);
+        assert!((v2.pipeline[0].max_ms - 2.0).abs() < 0.01, "expected reset peak 2.0 ms after rollback, got {}", v2.pipeline[0].max_ms);
+    }
+
+    #[test]
+    fn disappeared_pipeline_stage_clears_cached_baseline() {
+        let cfg = ResMonConfig::default();
+        let mut eng = ResMonEngine::new();
+
+        let mut s1 = base_snap(1000);
+        s1.pipeline.push(RawPipelineNode {
+            name: "render_video".into(),
+            total_us: 100_000,
+            total_count: 10,
+            max_us: 20_000,
+        });
+        let _ = eng.push_snapshot(&s1, &cfg);
+
+        // Stage disappears for one tick.
+        let _ = eng.push_snapshot(&base_snap(2000), &cfg);
+
+        // Stage returns with completely new cumulative numbers (even if larger than before).
+        let mut s3 = base_snap(3000);
+        s3.pipeline.push(RawPipelineNode {
+            name: "render_video".into(),
+            total_us: 20_000,
+            total_count: 20,
+            max_us: 2_000,
+        });
+        let v3 = eng.push_snapshot(&s3, &cfg);
+        assert!((v3.pipeline[0].avg_ms - 1.0).abs() < 0.01);
+        assert!((v3.pipeline[0].max_ms - 2.0).abs() < 0.01);
+    }
 }

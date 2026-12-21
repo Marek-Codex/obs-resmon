@@ -86,14 +86,21 @@ impl ResMonEngine {
             }
         }
 
+        // Drop cached baselines for stages that disappeared since the previous snapshot.
+        self.prev_pipe.retain(|k, _| cur.contains_key(k.as_str()));
+
         let mut stages = Vec::with_capacity(PIPELINE_SPECS.len());
         for &(key, label) in PIPELINE_SPECS {
             let Some(&(total_us, total_count, max_us)) = cur.get(key) else {
                 continue;
             };
             let prev = self.prev_pipe.entry(key.to_string()).or_default();
+            let rolled_back = total_count < prev.total_count || total_us < prev.total_us;
+            if rolled_back {
+                prev.peak_ms = 0.0;
+            }
             // libobs profiler_time_entry.time_delta is stored in microseconds (usec), NOT ns.
-            let avg_ms = if prev.total_count == 0 {
+            let avg_ms = if prev.total_count == 0 || rolled_back {
                 if total_count > 0 {
                     (total_us as f64 / total_count as f64) / 1e3
                 } else {
@@ -800,7 +807,7 @@ impl ResMonEngine {
 pub fn format_resource_report(view: &ResMonView) -> String {
     let mut out = String::new();
     out.push_str(&format!(
-        "OBS Resource Monitor Report (Plexus Forge v1.0.0)\nScene: {} | Frame Budget: {:.2} ms | Sources: {} active / {} total | Est. VRAM: {:.0} MB | Total RAM (OBS + CEF): {:.0} MB | Issues: {}\n",
+        "OBS Resource Monitor Report (Plexus Forge v1.0.1)\nScene: {} | Frame Budget: {:.2} ms | Sources: {} active / {} total | Est. VRAM: {:.0} MB | Total RAM (OBS + CEF): {:.0} MB | Issues: {}\n",
         if view.current_scene.is_empty() {
             "(none)"
         } else {

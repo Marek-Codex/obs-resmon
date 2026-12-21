@@ -56,12 +56,12 @@ A Task Manager / Resource Monitor built specifically for **OBS Studio 33+** scen
 ## Installation
 
 ### Option A: Windows Installer (Recommended)
-1. Download **`obs-resmon-1.0.0-windows-x64-installer.exe`** from [Releases](https://github.com/Marek-Codex/obs-resmon/releases).
+1. Download **`obs-resmon-1.0.1-windows-x64-installer.exe`** from [Releases](https://github.com/Marek-Codex/obs-resmon/releases).
 2. Close OBS Studio and run the installer.
    - Checks if OBS is running, detects existing installs cleanly, and registers in Windows **Installed Apps** for easy updates/uninstall.
 
 ### Option B: Portable ZIP
-1. Download **`obs-resmon-1.0.0-windows-x64.zip`** from [Releases](https://github.com/Marek-Codex/obs-resmon/releases).
+1. Download **`obs-resmon-1.0.1-windows-x64.zip`** from [Releases](https://github.com/Marek-Codex/obs-resmon/releases).
 2. Close OBS, extract `obs-resmon` into `C:\ProgramData\obs-studio\plugins\`, and reopen OBS.
 
 ---

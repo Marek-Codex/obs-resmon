@@ -52,7 +52,13 @@ void update_timer_state()
 
 void on_poll_tick()
 {
-    if (g_shutting_down || !g_collector || !g_dock || !g_dock->isVisible()) return;
+    static bool in_poll = false;
+    if (in_poll || g_shutting_down || !g_collector || !g_dock || !g_dock->isVisible()) return;
+    struct PollGuard {
+        bool &flag;
+        explicit PollGuard(bool &f) : flag(f) { flag = true; }
+        ~PollGuard() { flag = false; }
+    } guard(in_poll);
     const QJsonObject snap = g_collector->collect_snapshot();
     const QString payload = QString::fromUtf8(QJsonDocument(snap).toJson(QJsonDocument::Compact));
     const QJsonObject view = SvgIcon::parse_json_obj(resmon_push_snapshot_json(payload.toUtf8().constData()));
@@ -158,7 +164,7 @@ bool obs_module_load(void)
     }
     resmon_init(cfg_path.toUtf8().constData());
     obs_frontend_add_event_callback(on_frontend_event, nullptr);
-    blog(LOG_INFO, "[obs-resmon] Loaded v1.0.0 (Plexus Forge)");
+    blog(LOG_INFO, "[obs-resmon] Loaded v1.0.1 (Plexus Forge)");
     return true;
 }
 

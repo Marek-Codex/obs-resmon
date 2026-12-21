@@ -382,7 +382,7 @@ void ResMonDock::build_ui()
     sl->addLayout(sbar);
 
     sources_table_ = make_table(
-        {"Source", "Type", "State", "CPU ms", "GPU ms", "Frame %", "VRAM", "Flt", "Diagnostics"},
+        {"Source", "Type", "State", "CPU ms", "GPU ms", "Frame %", "Est. VRAM", "Flt", "Diagnostics"},
         src_tab);
     sources_table_->setItemDelegateForColumn(5, new MeterBarDelegate(sources_table_));
     sources_table_->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -480,7 +480,7 @@ void ResMonDock::build_ui()
     auto *scl = new QVBoxLayout(sc_tab);
     scl->setContentsMargins(0, 6, 0, 0);
     scenes_table_ = make_table(
-        {"Scene", "Status", "Src", "CPU ms", "GPU ms", "Frame %", "VRAM", "Heaviest Source"},
+        {"Scene", "Status", "Src", "CPU ms", "GPU ms", "Frame %", "Est. VRAM", "Heaviest Source"},
         sc_tab);
     scenes_table_->setItemDelegateForColumn(5, new MeterBarDelegate(scenes_table_));
     scenes_table_->setColumnWidth(0, 145);
@@ -750,7 +750,8 @@ void ResMonDock::populate_sources()
         c5->setData(kRoleSpark, spark_list_from_json(s["frame_history"].toArray()));
 
         const double vram = s["est_vram_mb"].toDouble();
-        auto *c6 = num_item(vram > 0.05 ? QString("%1 MB").arg(vram, 0, 'f', 0) : "—", vram, vram >= cfg_["vram_warn_mb"].toDouble(64.0) ? t.warn : t.muted);
+        auto *c6 = num_item(vram > 0.05 ? QString("~%1 MB").arg(vram, 0, 'f', 0) : "—", vram, vram >= cfg_["vram_warn_mb"].toDouble(64.0) ? t.warn : t.muted);
+        c6->setToolTip("Estimated from source resolution, format, and enabled video filter passes (not driver-reported VRAM).");
 
         const int ef = s["enabled_filters"].toInt();
         const int tf = s["total_filters"].toInt();
@@ -820,7 +821,8 @@ void ResMonDock::populate_scenes()
         c5->setData(kRoleSpark, spark_list_from_json(sc["frame_history"].toArray()));
 
         const double vram = sc["est_vram_mb"].toDouble();
-        auto *c6 = num_item(vram > 0.05 ? QString("%1 MB").arg(vram, 0, 'f', 0) : "—", vram, t.muted);
+        auto *c6 = num_item(vram > 0.05 ? QString("~%1 MB").arg(vram, 0, 'f', 0) : "—", vram, t.muted);
+        c6->setToolTip("Estimated from scene source resolutions and enabled video filter passes (not driver-reported VRAM).");
 
         auto *c7 = new QTableWidgetItem(sc["heaviest_source"].toString());
         c7->setForeground(t.muted);
