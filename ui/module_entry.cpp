@@ -164,7 +164,7 @@ bool obs_module_load(void)
     }
     resmon_init(cfg_path.toUtf8().constData());
     obs_frontend_add_event_callback(on_frontend_event, nullptr);
-    blog(LOG_INFO, "[obs-resmon] Loaded v1.0.1 (Plexus Forge)");
+    blog(LOG_INFO, "[obs-resmon] Loaded v1.0.2 (Plexus Forge)");
     return true;
 }
 

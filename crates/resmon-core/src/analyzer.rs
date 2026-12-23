@@ -807,7 +807,7 @@ impl ResMonEngine {
 pub fn format_resource_report(view: &ResMonView) -> String {
     let mut out = String::new();
     out.push_str(&format!(
-        "OBS Resource Monitor Report (Plexus Forge v1.0.1)\nScene: {} | Frame Budget: {:.2} ms | Sources: {} active / {} total | Est. VRAM: {:.0} MB | Total RAM (OBS + CEF): {:.0} MB | Issues: {}\n",
+        "OBS Resource Monitor Report (Plexus Forge v1.0.2)\nScene: {} | Frame Budget: {:.2} ms | Sources: {} active / {} total | Est. VRAM: {:.0} MB | Total RAM (OBS + CEF): {:.0} MB | Issues: {}\n",
         if view.current_scene.is_empty() {
             "(none)"
         } else {
